@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" viewBox="0 -28 1080 600" role="img" aria-label="入庫・出庫・移動">
+<style>text{font-family:"Noto Sans JP","Yu Gothic",sans-serif;font-weight:600;text-anchor:middle}a:hover rect,a:focus rect{stroke-width:3}</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#536882"/></marker></defs><rect y="-28" width="100%" height="100%" fill="white"/>
+<a href="../画面プレビュー.html#006_%E5%85%A5%E5%BA%AB%E5%87%A6%E7%90%86" target="_blank"><title>SC006 入庫処理</title><rect x="28" y="23" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="145" y="51" font-size="15" fill="#2156bd">SC006</text><text x="145" y="79" font-size="20" fill="#102345">入庫処理</text></a>
+<a href="../画面プレビュー.html#006_%E5%85%A5%E5%BA%AB%E5%87%A6%E7%90%86_%E5%AE%8C%E4%BA%86" target="_blank"><title>SC006 入庫処理 完了</title><rect x="423" y="23" width="234" height="74" rx="13" fill="#e5f8f2" stroke="#087465"/><text x="540" y="51" font-size="15" fill="#087465">SC006</text><text x="540" y="79" font-size="20" fill="#102345">入庫完了</text></a>
+<a href="../画面プレビュー.html#002_%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC" target="_blank"><title>SC002 メインメニュー</title><rect x="818" y="23" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="935" y="51" font-size="15" fill="#2156bd">SC002</text><text x="935" y="79" font-size="20" fill="#102345">メニュー</text></a>
+<path d="M262 60H419" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="342" y="48" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">確定成功</text>
+<path d="M657 60H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="737" y="48" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">戻る</text>
+<a href="../画面プレビュー.html#006_%E5%85%A5%E5%BA%AB%E5%87%A6%E7%90%86_%E9%80%9A%E4%BF%A1%E3%82%A8%E3%83%A9%E3%83%BC" target="_blank"><title>SC006 入庫処理 通信エラー</title><rect x="28" y="164" width="234" height="74" rx="13" fill="#fff2e5" stroke="#b24a0a"/><text x="145" y="192" font-size="15" fill="#b24a0a">SC006</text><text x="145" y="220" font-size="20" fill="#102345">通信エラー</text></a>
+<path d="M145 97V160" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="145" y="135" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">結果不明</text>
+<path d="M262 201H540V101" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="406" y="201" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">結果を再確認して成功</text>
+<path d="M540 23V-5H145V19" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="340" y="0" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">続けて入庫</text>
+<a href="../画面プレビュー.html#007_%E5%87%BA%E5%BA%AB%E5%87%A6%E7%90%86" target="_blank"><title>SC007 出庫処理</title><rect x="28" y="281" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="145" y="309" font-size="15" fill="#2156bd">SC007</text><text x="145" y="337" font-size="20" fill="#102345">出庫処理</text></a>
+<a href="../画面プレビュー.html#007_%E5%87%BA%E5%BA%AB%E5%87%A6%E7%90%86_%E5%AE%8C%E4%BA%86" target="_blank"><title>SC007 出庫処理 完了</title><rect x="423" y="281" width="234" height="74" rx="13" fill="#e5f8f2" stroke="#087465"/><text x="540" y="309" font-size="15" fill="#087465">SC007</text><text x="540" y="337" font-size="20" fill="#102345">出庫完了</text></a>
+<a href="../画面プレビュー.html#002_%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC" target="_blank"><title>SC002 メインメニュー</title><rect x="818" y="281" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="935" y="309" font-size="15" fill="#2156bd">SC002</text><text x="935" y="337" font-size="20" fill="#102345">メニュー</text></a>
+<path d="M262 318H419" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="342" y="306" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">確定成功</text>
+<path d="M657 318H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="737" y="306" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">戻る</text>
+<path d="M465 281V259H145V277" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="340" y="263" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">続けて出庫</text>
+<a href="../画面プレビュー.html#007_%E5%87%BA%E5%BA%AB%E5%87%A6%E7%90%86_%E5%9C%A8%E5%BA%AB%E4%B8%8D%E8%B6%B3" target="_blank"><title>SC007 出庫処理 在庫不足</title><rect x="818" y="164" width="234" height="74" rx="13" fill="#fff2e5" stroke="#b24a0a"/><text x="935" y="192" font-size="15" fill="#b24a0a">SC007</text><text x="935" y="220" font-size="20" fill="#102345">在庫不足</text></a>
+<path d="M54 355V385H1070V201H1056" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="790" y="387" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">在庫不足で確定不可</text>
+<a href="../画面プレビュー.html#008_%E5%9C%A8%E5%BA%AB%E7%A7%BB%E5%8B%95" target="_blank"><title>SC008 在庫移動</title><rect x="28" y="451" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="145" y="479" font-size="15" fill="#2156bd">SC008</text><text x="145" y="507" font-size="20" fill="#102345">在庫移動</text></a>
+<a href="../画面プレビュー.html#008_%E5%9C%A8%E5%BA%AB%E7%A7%BB%E5%8B%95_%E5%AE%8C%E4%BA%86" target="_blank"><title>SC008 在庫移動 完了</title><rect x="423" y="451" width="234" height="74" rx="13" fill="#e5f8f2" stroke="#087465"/><text x="540" y="479" font-size="15" fill="#087465">SC008</text><text x="540" y="507" font-size="20" fill="#102345">移動完了</text></a>
+<a href="../画面プレビュー.html#002_%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC" target="_blank"><title>SC002 メインメニュー</title><rect x="818" y="451" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="935" y="479" font-size="15" fill="#2156bd">SC002</text><text x="935" y="507" font-size="20" fill="#102345">メニュー</text></a>
+<path d="M262 488H419" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="342" y="476" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">確定成功</text>
+<path d="M657 488H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="737" y="476" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">戻る</text>
+<path d="M540 451V420H145V447" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="340" y="425" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">続けて移動</text>
+</svg>

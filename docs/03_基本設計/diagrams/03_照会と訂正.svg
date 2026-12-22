@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="528" viewBox="0 0 1080 528" role="img" aria-label="照会・履歴・訂正">
+<style>text{font-family:"Noto Sans JP","Yu Gothic",sans-serif;font-weight:600;text-anchor:middle}a:hover rect,a:focus rect{stroke-width:3}</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#536882"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<a href="../画面プレビュー.html#010_%E5%95%86%E5%93%81%E6%A4%9C%E7%B4%A2" target="_blank"><title>SC010 商品検索</title><rect x="28" y="18" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="145" y="46" font-size="15" fill="#2156bd">SC010</text><text x="145" y="74" font-size="20" fill="#102345">商品検索</text></a>
+<a href="../画面プレビュー.html#005_%E5%9C%A8%E5%BA%AB%E7%85%A7%E4%BC%9A_%E5%95%86%E5%93%81%E5%88%A5" target="_blank"><title>SC005 在庫照会 商品別</title><rect x="423" y="18" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="540" y="46" font-size="15" fill="#2156bd">SC005</text><text x="540" y="74" font-size="20" fill="#102345">在庫照会・商品別</text></a>
+<a href="../画面プレビュー.html#005_%E5%9C%A8%E5%BA%AB%E7%85%A7%E4%BC%9A_%E6%A3%9A%E5%88%A5" target="_blank"><title>SC005 在庫照会 棚別</title><rect x="818" y="18" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="935" y="46" font-size="15" fill="#2156bd">SC005</text><text x="935" y="74" font-size="20" fill="#102345">在庫照会・棚別</text></a>
+<path d="M262 55H419" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="342" y="43" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">商品を特定</text>
+<path d="M657 55H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="737" y="43" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">棚別タブ</text>
+<path d="M935 92V126H540V96" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="740" y="131" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">商品別タブ</text>
+<a href="../画面プレビュー.html#009_%E5%9C%A8%E5%BA%AB%E5%B1%A5%E6%AD%B4" target="_blank"><title>SC009 在庫履歴</title><rect x="423" y="180" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="540" y="208" font-size="15" fill="#2156bd">SC009</text><text x="540" y="236" font-size="20" fill="#102345">在庫履歴</text></a>
+<a href="../画面プレビュー.html#011_%E5%B1%A5%E6%AD%B4%E8%A9%B3%E7%B4%B0" target="_blank"><title>SC011 履歴詳細</title><rect x="28" y="180" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="145" y="208" font-size="15" fill="#2156bd">SC011</text><text x="145" y="236" font-size="20" fill="#102345">履歴詳細</text></a>
+<path d="M481 92V176" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="481" y="149" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">履歴を見る</text>
+<path d="M995 92V217H661" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="780" y="217" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">履歴を見る</text>
+<path d="M423 217H266" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="345" y="206" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">履歴を選択</text>
+<path d="M145 254V348" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="145" y="305" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">管理者が入庫を選んで訂正</text>
+<a href="../画面プレビュー.html#016_%E5%85%A5%E5%BA%AB%E6%95%B0%E9%87%8F%E8%A8%82%E6%AD%A3" target="_blank"><title>SC016 入庫数量訂正</title><rect x="28" y="352" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="145" y="380" font-size="15" fill="#8243ae">SC016</text><text x="145" y="408" font-size="20" fill="#102345">入庫数量訂正</text></a>
+<a href="../画面プレビュー.html#016_%E5%85%A5%E5%BA%AB%E6%95%B0%E9%87%8F%E8%A8%82%E6%AD%A3_%E5%AE%8C%E4%BA%86" target="_blank"><title>SC016 入庫数量訂正 完了</title><rect x="423" y="352" width="234" height="74" rx="13" fill="#e5f8f2" stroke="#087465"/><text x="540" y="380" font-size="15" fill="#087465">SC016</text><text x="540" y="408" font-size="20" fill="#102345">訂正完了</text></a>
+<a href="../画面プレビュー.html#011_%E5%B1%A5%E6%AD%B4%E8%A9%B3%E7%B4%B0" target="_blank"><title>SC011 履歴詳細</title><rect x="818" y="352" width="234" height="74" rx="13" fill="#eef5ff" stroke="#2156bd"/><text x="935" y="380" font-size="15" fill="#2156bd">SC011</text><text x="935" y="408" font-size="20" fill="#102345">履歴詳細</text></a>
+<path d="M262 389H419" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="342" y="377" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">確定成功</text>
+<path d="M657 389H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="737" y="377" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">詳細に戻る</text>
+<a href="../画面プレビュー.html#002_%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC_%E7%AE%A1%E7%90%86%E8%80%85" target="_blank"><title>SC002 メインメニュー 管理者</title><rect x="423" y="449" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="540" y="477" font-size="15" fill="#8243ae">SC002</text><text x="540" y="505" font-size="20" fill="#102345">管理者メニュー</text></a>
+<path d="M540 426V445" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+</svg>

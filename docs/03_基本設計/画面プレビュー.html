@@ -1,0 +1,33 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiniWMS 画面プレビュー</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2fa;color:#102045;font:16px system-ui;display:grid;grid-template-columns:325px 1fr;height:100dvh}nav{background:white;overflow:auto;padding:16px}h1{font-size:22px;margin:0 0 12px}button,select{font:inherit;color:inherit;border:none;background:white;padding:9px;border-radius:8px;cursor:pointer}nav button{display:block;width:100%;text-align:left;font-size:14px}button:hover{background:#e3edff}button[aria-current=true]{background:#074bd9;color:white}main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:12px;gap:10px;min-width:0}img{width:100%;height:100%;object-fit:contain}select{max-width:90vw}footer{display:flex;align-items:center;gap:20px}@media(max-width:720px){nav{display:none}body{grid-template-columns:100%}}
+body {
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+}
+nav, main { min-height: 0; }
+main { grid-template-columns: minmax(0, 1fr); }
+img {
+  min-height: 0;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  align-self: center;
+}
+select { max-width: 100%; }
+@media (max-height: 450px) {
+  main { padding: 4px; gap: 4px; }
+  button, select { padding: 5px; }
+}
+</style>
+<nav><h1>MiniWMS</h1></nav><main><select aria-label="画面を選択"></select><img alt=""><footer><button id="prev">← 前へ</button><span aria-live="polite"></span><button id="next">次へ →</button></footer></main>
+<script>
+const names=["001_ログイン","002_メインメニュー","002_メインメニュー_管理者","003_商品一覧","004_商品登録","005_在庫照会_商品別","005_在庫照会_棚別","006_入庫処理","006_入庫処理_完了","006_入庫処理_通信エラー","007_出庫処理","007_出庫処理_完了","007_出庫処理_在庫不足","008_在庫移動","008_在庫移動_完了","009_在庫履歴","010_商品検索","011_履歴詳細","012_商品編集","013_棚一覧","014_棚登録","015_棚編集","016_入庫数量訂正","016_入庫数量訂正_完了"],q=s=>document.querySelector(s),menu=q('select'),img=q('img')
+let index=0
+const buttons=names.map((n,i)=>{let b=document.createElement('button');b.textContent='SC'+n.replaceAll('_',' ');menu.add(new Option(b.textContent,i));b.onclick=()=>show(i);q('nav').append(b);return b})
+function show(i){index=(i+names.length)%names.length;menu.selectedIndex=index;buttons.forEach((b,j)=>b.setAttribute('aria-current',j===index));buttons[index].scrollIntoView({block:'nearest'});img.alt=buttons[index].textContent;img.src='mockups/SC'+names[index]+'.png';q('span').textContent=(index+1)+' / '+names.length}
+menu.onchange=()=>show(menu.selectedIndex);q('#prev').onclick=()=>show(index-1);q('#next').onclick=()=>show(index+1);document.onkeydown=e=>{if(e.target===menu)return;if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)};show(Math.max(0,names.indexOf(decodeURIComponent(location.hash.slice(1)))))
+</script></html>

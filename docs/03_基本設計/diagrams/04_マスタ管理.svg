@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="408" viewBox="0 0 1080 408" role="img" aria-label="管理者のマスタ管理">
+<style>text{font-family:"Noto Sans JP","Yu Gothic",sans-serif;font-weight:600;text-anchor:middle}a:hover rect,a:focus rect{stroke-width:3}</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#536882"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<a href="../画面プレビュー.html#003_%E5%95%86%E5%93%81%E4%B8%80%E8%A6%A7" target="_blank"><title>SC003 商品一覧</title><rect x="423" y="65" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="540" y="93" font-size="15" fill="#8243ae">SC003</text><text x="540" y="121" font-size="20" fill="#102345">商品一覧</text></a>
+<a href="../画面プレビュー.html#004_%E5%95%86%E5%93%81%E7%99%BB%E9%8C%B2" target="_blank"><title>SC004 商品登録</title><rect x="28" y="65" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="145" y="93" font-size="15" fill="#8243ae">SC004</text><text x="145" y="121" font-size="20" fill="#102345">商品登録</text></a>
+<a href="../画面プレビュー.html#012_%E5%95%86%E5%93%81%E7%B7%A8%E9%9B%86" target="_blank"><title>SC012 商品編集</title><rect x="818" y="65" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="935" y="93" font-size="15" fill="#8243ae">SC012</text><text x="935" y="121" font-size="20" fill="#102345">商品編集</text></a>
+<path d="M423 102H266" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="345" y="90" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">新規登録</text>
+<path d="M657 102H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="735" y="90" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">行を選択</text>
+<path d="M145 139v33H485V143" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="315" y="177" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">登録後</text>
+<path d="M935 139v33H595V143" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="760" y="177" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">保存後</text>
+<a href="../画面プレビュー.html#013_%E6%A3%9A%E4%B8%80%E8%A6%A7" target="_blank"><title>SC013 棚一覧</title><rect x="423" y="265" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="540" y="293" font-size="15" fill="#8243ae">SC013</text><text x="540" y="321" font-size="20" fill="#102345">棚一覧</text></a>
+<a href="../画面プレビュー.html#014_%E6%A3%9A%E7%99%BB%E9%8C%B2" target="_blank"><title>SC014 棚登録</title><rect x="28" y="265" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="145" y="293" font-size="15" fill="#8243ae">SC014</text><text x="145" y="321" font-size="20" fill="#102345">棚登録</text></a>
+<a href="../画面プレビュー.html#015_%E6%A3%9A%E7%B7%A8%E9%9B%86" target="_blank"><title>SC015 棚編集</title><rect x="818" y="265" width="234" height="74" rx="13" fill="#f8f0ff" stroke="#8243ae"/><text x="935" y="293" font-size="15" fill="#8243ae">SC015</text><text x="935" y="321" font-size="20" fill="#102345">棚編集</text></a>
+<path d="M423 302H266" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="345" y="290" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">新規登録</text>
+<path d="M657 302H814" fill="none" stroke="#536882" stroke-width="2" marker-end="url(#tip)"/>
+<text x="735" y="290" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">行を選択</text>
+<path d="M145 339v33H485V343" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="315" y="377" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">登録後</text>
+<path d="M935 339v33H595V343" fill="none" stroke="#536882" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<text x="760" y="377" fill="#334b67" font-size="16" stroke="white" stroke-width="6" paint-order="stroke">保存後</text>
+</svg>

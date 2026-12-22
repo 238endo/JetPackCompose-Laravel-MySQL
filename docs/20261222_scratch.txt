@@ -1,0 +1,68 @@
+今回の学習目的
+・ 物流業務システムの理解
+・ JetPackCompose-Laravel-MySQLのシステムの理解
+・ 
+
+JetPackCompose-Laravel-MySQL/
+├── docs/
+│   ├── 01_物流業務基礎/
+│   ├── 02_要件定義/
+│   ├── 03_基本設計/
+│   ├── 04_データベース設計/
+│   ├── 05_環境構築/
+│   └── 06_学習メモ/
+├── android/
+├── backend/
+└── docker/
+
+JetPackCompose-Laravel-MySQL/
+│
+├── android/            # Androidアプリ
+│   └── Kotlin / Jetpack Compose
+│
+├── backend/            # バックエンド
+│   └── PHP / Laravel
+│
+├── docker/             # Docker環境設定
+│   ├── php/
+│   ├── nginx/
+│   └── mysql/
+│
+├── docs/               # 学習資料・設計書
+│   ├── requirements/
+│   ├── database/
+│   └── api/
+│
+├── compose.yaml
+└── README.md
+
+| Phase | テーマ | 学習内容 |
+|---|---|---|
+| **01** | **物流業務理解** | 入荷、入庫、保管、出庫、出荷 |
+| **02** | **要件定義** | 機能一覧、業務フロー、業務ルール |
+| **03** | **基本設計** | 画面一覧、画面遷移、システム構成 |
+| **04** | **DB設計** | ER図、テーブル定義、正規化、制約 |
+| 05 | 環境構築 | Docker、Laravel、MySQL |
+| 06 | Laravel基礎 | MVC、ルーティング、Eloquent、Migration |
+| 07 | API開発 | REST API、JSON、バリデーション |
+| 08 | Kotlin復習 | Data class、Null安全、ラムダ式、Coroutine |
+| 09 | Jetpack Compose | State、再コンポーズ、画面遷移 |
+| 10 | Android設計 | MVVM、ViewModel、Repository |
+| 11 | API連携 | Retrofit、通信処理、エラーハンドリング |
+| 12 | 業務機能実装 | 入庫、出庫、在庫照会 |
+| 13 | 実務向け実装 | トランザクション、排他制御、二重登録防止 |
+| 14 | テスト | 単体テスト、結合テスト、異常系テスト |
+| 15 | 発展課題 | バーコード、認証、ロット管理 |
+
+| C# / .NET | Kotlin / Android | PHP / Laravel |
+|---|---|---|
+| namespace | package | namespace |
+| using | import | use |
+| List<T> | MutableList<T> | Collection、array |
+| LINQ | filter、mapなど | Collectionの各種メソッド |
+| record | data class | DTOなど |
+| async / await | Coroutine、suspend | 一般的なPHPの処理とは仕組みが異なる |
+| Entity Framework | Room（端末内DB） | Eloquent ORM |
+| ASP.NET Core Controller | — | Controller |
+| EF Core Migration | Room Migration | Migration |
+| DI | Hiltなど | Service Container |
