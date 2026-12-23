@@ -2,6 +2,8 @@
 
 WindowsのVS CodeでPowerShellを使います。プロジェクト直下でLaravelを作成し、Sailの設定ができたら `backend` からDocker Composeを操作します。
 
+各コマンドで何が作られるかと、`backend/` の中身は[Laravelの作成とフォルダ構成](03_Laravelの作成とフォルダ構成.md)にまとめています。
+
 ## 1. 道具を確認する
 
 Docker Desktopを起動してから、VS Codeの「ターミナル」→「新しいターミナル」を開きます。
