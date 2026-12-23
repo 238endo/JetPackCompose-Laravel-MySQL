@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 開発用ビルドでだけ、下の通信設定ファイルを読み込む。 -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

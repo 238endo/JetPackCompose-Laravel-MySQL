@@ -1,0 +1,7 @@
+<network-security-config>
+    <!-- PC上のLaravelがHTTPで動いているため、この接続先へのHTTPを許可する。 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- エミュレーターから開発PCの127.0.0.1へ接続するためのアドレス。 -->
+        <domain>10.0.2.2</domain>
+    </domain-config>
+</network-security-config>
