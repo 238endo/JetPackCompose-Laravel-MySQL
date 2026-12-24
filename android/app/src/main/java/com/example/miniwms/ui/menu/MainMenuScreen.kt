@@ -24,6 +24,9 @@ fun MainMenuScreen(
 
     onOpenInventory: () -> Unit,
         onOpenHistory: () -> Unit,
+    onLogout: () -> Unit,
+    isLoggingOut: Boolean = false,
+    logoutError: String? = null
 ){
     Column(
         modifier = Modifier.padding(24.dp),
@@ -46,6 +49,10 @@ fun MainMenuScreen(
                         Text("商品一覧")
         }
 
+        logoutError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        OutlinedButton(onClick = onLogout, enabled = !isLoggingOut) {
+            Text(if (isLoggingOut) "ログアウト中…" else "ログアウト")
+        }
 
     }
 }
@@ -63,6 +70,7 @@ private fun MainMenuScreenPreview() {
 
         onOpenInventory = {},
                 onOpenHistory = {},
+        onLogout = {}
 
     )
 }

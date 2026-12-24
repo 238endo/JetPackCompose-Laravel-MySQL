@@ -27,6 +27,7 @@ Route::post('/shippings', [ShippingController::class, 'store'])->middleware('aut
 Route::post('/transfers', [TransferController::class, 'store'])->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/operations/{operationId}', [OperationController::class, 'show'])->whereUuid('operationId');
     Route::get('/inventory-options', [InventoryLookupController::class, 'options']);
     Route::get('/inventories', [InventoryLookupController::class, 'inventories']);

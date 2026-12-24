@@ -9,6 +9,14 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    // 今の通信で使ったトークンだけを削除する。以後、そのトークンは401になる（API002）。
+    public function logout(Request $request): \Illuminate\Http\Response
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->noContent();
+    }
+
     public function login(Request $request): JsonResponse
     {
         // 受け取ったJSONに作業者IDとパスワードが入っているか確認する。

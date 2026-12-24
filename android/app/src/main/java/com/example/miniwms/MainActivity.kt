@@ -12,9 +12,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.example.miniwms.data.remote.ApiClient
 import com.example.miniwms.data.remote.LoginData
+import java.io.IOException
+import kotlinx.coroutines.launch
 import com.example.miniwms.ui.components.StockAdjustmentScreen
 import com.example.miniwms.ui.components.StockDirection
 import com.example.miniwms.ui.login.LoginScreen
@@ -33,6 +37,30 @@ class MainActivity : ComponentActivity() {
             MiniWMSTheme {
                 var loginData by remember { mutableStateOf<LoginData?>(null) }
                 var screen by remember { mutableStateOf(MenuScreen.Menu) }
+                var isLoggingOut by remember { mutableStateOf(false) }
+                var logoutError by remember { mutableStateOf<String?>(null) }
+                val scope = rememberCoroutineScope()
+
+                // サーバーがトークンを削除できたら（401は削除済み・失効済み）、ログイン情報を捨てる。
+                fun logout(token: String) {
+                    isLoggingOut = true
+                    logoutError = null
+                    scope.launch {
+                        try {
+                            val response = ApiClient.logoutApi.logout("Bearer $token")
+                            if (response.isSuccessful || response.code() == 401) {
+                                loginData = null
+                                screen = MenuScreen.Menu
+                            } else {
+                                logoutError = "ログアウトできませんでした（HTTP ${response.code()}）"
+                            }
+                        } catch (e: IOException) {
+                            logoutError = "通信に失敗しました。もう一度ログアウトしてください。"
+                        } finally {
+                            isLoggingOut = false
+                        }
+                    }
+                }
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val currentLogin = loginData
@@ -88,6 +116,9 @@ class MainActivity : ComponentActivity() {
                                 onOpenTransfer = { screen = MenuScreen.Transfer },
                                 onOpenInventory = { screen = MenuScreen.Inventory },
                                 onOpenHistory = { screen = MenuScreen.History },
+                                onLogout = { logout(currentLogin.token) },
+                                isLoggingOut = isLoggingOut,
+                                logoutError = logoutError
                             )
                         }
                     }
