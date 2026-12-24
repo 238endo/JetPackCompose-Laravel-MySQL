@@ -20,6 +20,7 @@ fun MainMenuScreen(
     onOpenProductList: () -> Unit,  // 商品一覧ボタンを押したときに実行する処理。
     onOpenReceiving: () -> Unit,    // 入庫ボタンを押したときに実行する処理。
     onOpenShipping: () -> Unit,
+    onOpenTransfer: () -> Unit,
 
     onOpenInventory: () -> Unit,
         onOpenHistory: () -> Unit,
@@ -35,6 +36,7 @@ fun MainMenuScreen(
             Text("入庫")
         }
         Button(onClick = onOpenShipping) { Text("出庫") }
+        Button(onClick = onOpenTransfer) { Text("在庫移動") }
 
 
         Button(onClick = onOpenInventory) { Text("在庫照会") }
@@ -57,6 +59,7 @@ private fun MainMenuScreenPreview() {
         onOpenProductList = {}, // Previewではボタンを押したときの処理を空にしておく。
         onOpenReceiving = {},
         onOpenShipping = {},
+        onOpenTransfer = {},
 
         onOpenInventory = {},
                 onOpenHistory = {},

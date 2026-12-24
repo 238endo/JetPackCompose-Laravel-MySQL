@@ -23,6 +23,7 @@ import com.example.miniwms.ui.menu.MainMenuScreen
 import com.example.miniwms.ui.product.ProductListRoute
 import com.example.miniwms.ui.receiving.ReceivingScreen
 import com.example.miniwms.ui.theme.MiniWMSTheme
+import com.example.miniwms.ui.transfer.TransferScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,6 +65,12 @@ class MainActivity : ComponentActivity() {
                             onBack = { screen = MenuScreen.Menu },
                             modifier = Modifier.padding(innerPadding)
                         )
+                    } else if (screen == MenuScreen.Transfer) {
+                        TransferScreen(
+                            token = currentLogin.token,
+                            onBack = { screen = MenuScreen.Menu },
+                            modifier = Modifier.padding(innerPadding)
+                        )
                     } else if (screen == MenuScreen.Inventory || screen == MenuScreen.History) {
                         InventoryLookupScreen(
                             token = currentLogin.token,
@@ -78,6 +85,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenProductList = { screen = MenuScreen.Products },
                                 onOpenReceiving = { screen = MenuScreen.Receiving },
                                 onOpenShipping = { screen = MenuScreen.Shipping },
+                                onOpenTransfer = { screen = MenuScreen.Transfer },
                                 onOpenInventory = { screen = MenuScreen.Inventory },
                                 onOpenHistory = { screen = MenuScreen.History },
                             )
@@ -89,4 +97,4 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class MenuScreen { Menu, Products, Receiving, Shipping, Inventory, History }
+private enum class MenuScreen { Menu, Products, Receiving, Shipping, Transfer, Inventory, History }
