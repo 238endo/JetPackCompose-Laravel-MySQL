@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            // ログインに使う作業者ID（必須）。パスワードは UserFactory の初期値 'password'。
+            'login_id' => 'legacy-1',
         ]);
 
         // $this->call(...) は、今動いている DatabaseSeeder のメソッドを呼ぶ書き方です。
@@ -39,6 +41,9 @@ class DatabaseSeeder extends Seeder
         //   実行のイメージはC#の new ProductSeeder().Run() です。
         //   実際に商品を登録する insert() は ProductSeeder の run() の中にあります。
         $this->call(ProductSeeder::class);
+        $this->call(LocationSeeder::class);
+        // 商品・棚・ユーザーを使うので、最後に呼ぶ。
+        $this->call(InventorySeeder::class);
 
         /* 今後のイメージ図
         $this->call([

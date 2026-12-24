@@ -1,0 +1,211 @@
+// 商品・棚で在庫と履歴を検索し、履歴１件の詳細を表示する。
+package com.example.miniwms.ui.inventory
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.miniwms.data.remote.ApiClient
+import com.example.miniwms.data.remote.HistoryItem
+import com.example.miniwms.data.remote.LookupOption
+import com.example.miniwms.data.remote.StockResult
+import com.example.miniwms.ui.components.InventorySelectors
+import java.io.IOException
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+
+@Composable
+fun InventoryLookupScreen(
+    token: String,
+    startWithHistory: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showHistory by remember { mutableStateOf(startWithHistory) }
+    var product by remember { mutableStateOf<LookupOption?>(null) }
+    var location by remember { mutableStateOf<LookupOption?>(null) }
+    var stock by remember { mutableStateOf<StockResult?>(null) }
+    var history by remember { mutableStateOf<List<HistoryItem>?>(null) }
+    var detailId by remember { mutableStateOf<Long?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var isSearching by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val authorization = "Bearer $token"
+
+    fun search(historySearch: Boolean) {
+        if (isSearching) return
+        val productCode = product?.code
+        val locationCode = location?.code
+        showHistory = historySearch
+        isSearching = true
+        error = null
+        scope.launch {
+            try {
+                if (historySearch) {
+                    history = ApiClient.inventoryLookupApi.history(authorization, productCode, locationCode).data
+                } else {
+                    stock = ApiClient.inventoryLookupApi.stocks(authorization, productCode, locationCode).data
+                }
+            } catch (e: HttpException) {
+                error = if (e.code() == 404) "商品または棚が見つかりません" else "検索に失敗しました（HTTP ${e.code()}）"
+            } catch (e: IOException) {
+                error = "通信に失敗しました。もう一度検索してください"
+            } finally {
+                isSearching = false
+            }
+        }
+    }
+
+    fun clearResults() {
+        stock = null
+        history = null
+        error = null
+    }
+
+    fun goBack() {
+        when {
+            detailId != null -> detailId = null
+            showHistory && !startWithHistory -> {
+                showHistory = false
+                error = null
+            }
+            else -> onBack()
+        }
+    }
+
+    BackHandler { if (!isSearching) goBack() }
+    val selectedId = detailId
+    if (selectedId != null) {
+        HistoryDetail(authorization, selectedId, onBack = ::goBack, onSelectRelated = { detailId = it }, modifier = modifier)
+        return
+    }
+
+    val validSearch = showHistory || product != null || location != null
+    val currentStock = stock
+    val currentHistory = history
+    LazyColumn(
+        modifier = modifier.fillMaxWidth().imePadding().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Button(onClick = ::goBack, enabled = !isSearching) {
+                Text(if (showHistory && !startWithHistory) "在庫照会に戻る" else "メニューに戻る")
+            }
+        }
+        item { Text(if (showHistory) "在庫履歴" else "在庫照会", style = MaterialTheme.typography.headlineSmall) }
+        item {
+            InventorySelectors(
+                token = token,
+                product = product,
+                onProductSelected = {
+                    product = it
+                    clearResults()
+                },
+                location = location,
+                onLocationSelected = {
+                    location = it
+                    clearResults()
+                },
+                enabled = !isSearching
+            )
+        }
+        item {
+            Button(onClick = { search(showHistory) }, enabled = !isSearching && validSearch) {
+                Text(if (isSearching) "検索中…" else "検索")
+            }
+        }
+        if (!showHistory) {
+            // 選択した商品・棚のコードを、そのまま履歴検索にも使う。
+            item {
+                TextButton(onClick = { search(true) }, enabled = !isSearching && validSearch) {
+                    Text("この条件で履歴を見る")
+                }
+            }
+        }
+
+        val currentError = error
+        when {
+            isSearching -> Unit
+            currentError != null -> item { Text(currentError, color = MaterialTheme.colorScheme.error) }
+            showHistory && currentHistory != null -> {
+                if (currentHistory.isEmpty()) item { Text("履歴がありません") }
+                items(currentHistory, key = { it.id }) { row ->
+                    TextButton(onClick = { detailId = row.id }) { Text(row.summary()) }
+                }
+            }
+            !showHistory && currentStock != null -> {
+                currentStock.totalQuantity?.let { total -> item { Text("合計 $total 個") } }
+                if (currentStock.items.isEmpty()) item { Text("在庫の記録がありません") }
+                items(currentStock.items) { row ->
+                    Text("${row.productCode} ${row.productName}\n${row.locationCode} ${row.locationName}：${row.quantity} 個")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryDetail(
+    authorization: String,
+    id: Long,
+    onBack: () -> Unit,
+    onSelectRelated: (Long) -> Unit,
+    modifier: Modifier
+) {
+    var detail by remember(id) { mutableStateOf<HistoryItem?>(null) }
+    var error by remember(id) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(id, authorization) {
+        try {
+            detail = ApiClient.inventoryLookupApi.detail(authorization, id).data
+        } catch (e: HttpException) {
+            error = "履歴を取得できませんでした（HTTP ${e.code()}）"
+        } catch (e: IOException) {
+            error = "履歴の通信に失敗しました"
+        }
+    }
+
+    LazyColumn(modifier = modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Button(onClick = onBack) { Text("履歴一覧に戻る") } }
+        item { Text("履歴詳細", style = MaterialTheme.typography.headlineSmall) }
+        val row = detail
+        if (row == null) {
+            item { Text(error ?: "履歴を取得中…") }
+        } else {
+            item { Text(row.summary()) }
+            item { Text("確定日時 ${row.createdAt}") }
+            row.correctionReason?.let { reason -> item { Text("訂正理由 $reason") } }
+            items(row.relatedTransactionIds.orEmpty()) { relatedId ->
+                TextButton(onClick = { onSelectRelated(relatedId) }) { Text("関連履歴 #$relatedId") }
+            }
+        }
+    }
+}
+
+private fun HistoryItem.summary(): String {
+    val kind = when (operationType) {
+        "in" -> "入庫"
+        "out" -> "出庫"
+        "move" -> "移動"
+        "correct" -> "訂正"
+        else -> operationType
+    }
+    val change = if (quantityChange > 0) "+$quantityChange" else quantityChange.toString()
+    return "$kind $productCode $productName・$locationCode・$change 個\n作業者 ${user.name}"
+}

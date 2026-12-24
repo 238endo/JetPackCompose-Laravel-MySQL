@@ -1,4 +1,5 @@
-package com.example.miniwms
+// ログインAPIの定義。送る作業者ID・パスワードと、受け取るトークン・ユーザー情報の形を決める。
+package com.example.miniwms.data.remote
 
 import com.google.gson.annotations.SerializedName
 import retrofit2.http.Body

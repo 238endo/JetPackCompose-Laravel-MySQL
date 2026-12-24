@@ -1,0 +1,23 @@
+// API通信の共通設定。Laravelの接続先とJSONの変換方法を設定し、各APIで共有する。
+// ApiClient は、Laravelと通信するための共通設定を持つファイルです。
+package com.example.miniwms.data.remote
+
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+
+// C#で static class ApiClient に static void Connect() を書いて、
+// ApiClient.Connect() と呼ぶ感覚
+object ApiClient {
+    // 各APIは同じLaravelに接続するので、この設定を共有する。
+    private val retrofit = Retrofit.Builder()
+        .baseUrl("http://10.0.2.2:18080/")
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    val loginApi: LoginApi = retrofit.create(LoginApi::class.java)
+    val productApi: ProductApi = retrofit.create(ProductApi::class.java)
+
+
+
+    val inventoryLookupApi: InventoryLookupApi = retrofit.create(InventoryLookupApi::class.java)
+}

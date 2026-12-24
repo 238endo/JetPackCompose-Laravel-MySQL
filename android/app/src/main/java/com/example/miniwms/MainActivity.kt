@@ -1,16 +1,24 @@
+// Composeを起動し、ログイン状態とメニューの選択に応じて画面を切り替える。
 package com.example.miniwms
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.miniwms.data.remote.LoginData
+import com.example.miniwms.ui.login.LoginScreen
+import com.example.miniwms.ui.inventory.InventoryLookupScreen
+import com.example.miniwms.ui.menu.MainMenuScreen
+import com.example.miniwms.ui.product.ProductListRoute
 import com.example.miniwms.ui.theme.MiniWMSTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,10 +27,48 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MiniWMSTheme {
+                var loginData by remember { mutableStateOf<LoginData?>(null) }
+                var screen by remember { mutableStateOf(MenuScreen.Menu) }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    LoginScreen(modifier = Modifier.padding(innerPadding))
+                    val currentLogin = loginData
+
+                    if(currentLogin == null) {
+                        LoginScreen(
+                            modifier = Modifier.padding(innerPadding),
+                            // 名前付きの関数で書く場合は、LoginScreen の呼び出しより前に次の関数を置く。
+                            // fun saveLoginResult(result: LoginData) { loginData = result }
+                            // 引数は onLoginSuccess = ::saveLoginResult と書ける。
+                            // LoginScreen の onLoginSuccess(response.data) で、result に response.data が入る。
+                            onLoginSuccess = {result -> loginData = result}
+                        )
+                    } else if (screen == MenuScreen.Products) {
+                        ProductListRoute(
+                            token = currentLogin.token,
+                            onBack = { screen = MenuScreen.Menu },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    } else if (screen == MenuScreen.Inventory || screen == MenuScreen.History) {
+                        InventoryLookupScreen(
+                            token = currentLogin.token,
+                            startWithHistory = screen == MenuScreen.History,
+                            onBack = { screen = MenuScreen.Menu },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    } else {
+                        Box(modifier = Modifier.padding(innerPadding)) {
+                            MainMenuScreen(
+                                workerName = currentLogin.user.name,
+                                onOpenProductList = { screen = MenuScreen.Products },
+                                onOpenInventory = { screen = MenuScreen.Inventory },
+                                onOpenHistory = { screen = MenuScreen.History },
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+private enum class MenuScreen { Menu, Products, Inventory, History }

@@ -1,3 +1,4 @@
+<!-- 開発用の通信ルール。エミュレーターからPC上のLaravelへHTTPで接続できるようにする。 -->
 <network-security-config>
     <!-- PC上のLaravelがHTTPで動いているため、この接続先へのHTTPを許可する。 -->
     <domain-config cleartextTrafficPermitted="true">
