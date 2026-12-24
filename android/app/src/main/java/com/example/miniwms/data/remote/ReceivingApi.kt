@@ -26,3 +26,12 @@ interface ReceivingApi {
         @Body request: StockChangeRequest
     ): StockChangeResponse
 }
+
+interface ShippingApi {
+    @Headers("Accept: application/json")
+    @POST("api/shippings")
+    suspend fun ship(
+        @Header("Authorization") authorization: String,
+        @Body request: StockChangeRequest
+    ): StockChangeResponse
+}

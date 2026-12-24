@@ -19,6 +19,7 @@ fun MainMenuScreen(
     workerName: String, // ログインAPIから受け取った作業者名を、後でここに渡す。
     onOpenProductList: () -> Unit,  // 商品一覧ボタンを押したときに実行する処理。
     onOpenReceiving: () -> Unit,    // 入庫ボタンを押したときに実行する処理。
+    onOpenShipping: () -> Unit,
 
     onOpenInventory: () -> Unit,
         onOpenHistory: () -> Unit,
@@ -33,6 +34,7 @@ fun MainMenuScreen(
         Button(onClick = onOpenReceiving) {
             Text("入庫")
         }
+        Button(onClick = onOpenShipping) { Text("出庫") }
 
 
         Button(onClick = onOpenInventory) { Text("在庫照会") }
@@ -54,6 +56,7 @@ private fun MainMenuScreenPreview() {
         workerName = "テスト作業者",
         onOpenProductList = {}, // Previewではボタンを押したときの処理を空にしておく。
         onOpenReceiving = {},
+        onOpenShipping = {},
 
         onOpenInventory = {},
                 onOpenHistory = {},

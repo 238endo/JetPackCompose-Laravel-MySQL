@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.miniwms.data.remote.LoginData
+import com.example.miniwms.ui.components.StockAdjustmentScreen
+import com.example.miniwms.ui.components.StockDirection
 import com.example.miniwms.ui.login.LoginScreen
 import com.example.miniwms.ui.inventory.InventoryLookupScreen
 import com.example.miniwms.ui.menu.MainMenuScreen
@@ -55,6 +57,13 @@ class MainActivity : ComponentActivity() {
                             onBack = { screen = MenuScreen.Menu },
                             modifier = Modifier.padding(innerPadding)
                         )
+                    } else if (screen == MenuScreen.Shipping) {
+                        StockAdjustmentScreen(
+                            token = currentLogin.token,
+                            direction = StockDirection.Shipping,
+                            onBack = { screen = MenuScreen.Menu },
+                            modifier = Modifier.padding(innerPadding)
+                        )
                     } else if (screen == MenuScreen.Inventory || screen == MenuScreen.History) {
                         InventoryLookupScreen(
                             token = currentLogin.token,
@@ -68,6 +77,7 @@ class MainActivity : ComponentActivity() {
                                 workerName = currentLogin.user.name,
                                 onOpenProductList = { screen = MenuScreen.Products },
                                 onOpenReceiving = { screen = MenuScreen.Receiving },
+                                onOpenShipping = { screen = MenuScreen.Shipping },
                                 onOpenInventory = { screen = MenuScreen.Inventory },
                                 onOpenHistory = { screen = MenuScreen.History },
                             )
@@ -79,4 +89,4 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class MenuScreen { Menu, Products, Receiving, Inventory, History }
+private enum class MenuScreen { Menu, Products, Receiving, Shipping, Inventory, History }

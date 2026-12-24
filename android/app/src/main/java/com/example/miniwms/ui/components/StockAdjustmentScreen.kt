@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import kotlin.math.abs
 
-enum class StockDirection(val label: String) { Receiving("入庫") }
+enum class StockDirection(val label: String) { Receiving("入庫"), Shipping("出庫") }
 
 @Composable
 fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -110,6 +110,7 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
                         try {
                             val response = when (direction) {
                                 StockDirection.Receiving -> ApiClient.receivingApi.receive("Bearer $token", request)
+                                StockDirection.Shipping -> ApiClient.shippingApi.ship("Bearer $token", request)
                             }
                             result = response.data.changes.singleOrNull()
                             if (result != null) {
