@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InventoryLookupController;
+use App\Http\Controllers\ReceivingController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -18,6 +19,7 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::get('/products', [ProductController::class, 'index'])
     ->middleware('auth:sanctum'); // Authenticate.phpが呼ばれる。ブラウザからのアクセスは、expectsJson=true なので、JSONで500エラーを返す。Androidからのアクセスは、Bearerトークンがないと401 Unauthorizedを返す。
 
+Route::post('/receivings', [ReceivingController::class, 'store'])->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/inventory-options', [InventoryLookupController::class, 'options']);

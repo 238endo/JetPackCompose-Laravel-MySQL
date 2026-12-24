@@ -19,6 +19,7 @@ import com.example.miniwms.ui.login.LoginScreen
 import com.example.miniwms.ui.inventory.InventoryLookupScreen
 import com.example.miniwms.ui.menu.MainMenuScreen
 import com.example.miniwms.ui.product.ProductListRoute
+import com.example.miniwms.ui.receiving.ReceivingScreen
 import com.example.miniwms.ui.theme.MiniWMSTheme
 
 class MainActivity : ComponentActivity() {
@@ -48,6 +49,12 @@ class MainActivity : ComponentActivity() {
                             onBack = { screen = MenuScreen.Menu },
                             modifier = Modifier.padding(innerPadding)
                         )
+                    } else if (screen == MenuScreen.Receiving) {
+                        ReceivingScreen(
+                            token = currentLogin.token,
+                            onBack = { screen = MenuScreen.Menu },
+                            modifier = Modifier.padding(innerPadding)
+                        )
                     } else if (screen == MenuScreen.Inventory || screen == MenuScreen.History) {
                         InventoryLookupScreen(
                             token = currentLogin.token,
@@ -60,6 +67,7 @@ class MainActivity : ComponentActivity() {
                             MainMenuScreen(
                                 workerName = currentLogin.user.name,
                                 onOpenProductList = { screen = MenuScreen.Products },
+                                onOpenReceiving = { screen = MenuScreen.Receiving },
                                 onOpenInventory = { screen = MenuScreen.Inventory },
                                 onOpenHistory = { screen = MenuScreen.History },
                             )
@@ -71,4 +79,4 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class MenuScreen { Menu, Products, Inventory, History }
+private enum class MenuScreen { Menu, Products, Receiving, Inventory, History }

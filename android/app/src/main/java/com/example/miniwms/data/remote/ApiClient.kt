@@ -16,6 +16,7 @@ object ApiClient {
 
     val loginApi: LoginApi = retrofit.create(LoginApi::class.java)
     val productApi: ProductApi = retrofit.create(ProductApi::class.java)
+    val receivingApi: ReceivingApi = retrofit.create(ReceivingApi::class.java)
 
 
 
