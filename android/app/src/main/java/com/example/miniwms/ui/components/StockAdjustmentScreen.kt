@@ -142,6 +142,30 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
                     else -> "${action}を確定"
                 })
             }
+            // 結果が分からないときは、在庫を動かさずにサーバーの記録を確認できる。
+            val unresolved = pending
+            if (unresolved != null && !isSubmitting) {
+                Button(onClick = {
+                    isSubmitting = true
+                    scope.launch {
+                        try {
+                            when (val check = checkOperation(token, unresolved.operationId)) {
+                                is OperationCheck.Succeeded -> {
+                                    result = check.changes.singleOrNull()
+                                    if (result != null) pending = null
+                                }
+                                is OperationCheck.Rejected -> {
+                                    pending = null
+                                    errorMessage = check.message
+                                }
+                                is OperationCheck.Unknown -> errorMessage = check.message
+                            }
+                        } finally {
+                            isSubmitting = false
+                        }
+                    }
+                }) { Text("${action}できたか確認する") }
+            }
             Button(onClick = onBack, enabled = canLeave) { Text("メニューに戻る") }
         }
     }

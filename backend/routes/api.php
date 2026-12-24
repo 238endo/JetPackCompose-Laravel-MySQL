@@ -10,6 +10,7 @@ use App\Http\Controllers\InventoryLookupController;
 use App\Http\Controllers\ReceivingController;
 use App\Http\Controllers\ShippingController;
 use App\Http\Controllers\TransferController;
+use App\Http\Controllers\OperationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -26,6 +27,7 @@ Route::post('/shippings', [ShippingController::class, 'store'])->middleware('aut
 Route::post('/transfers', [TransferController::class, 'store'])->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/operations/{operationId}', [OperationController::class, 'show'])->whereUuid('operationId');
     Route::get('/inventory-options', [InventoryLookupController::class, 'options']);
     Route::get('/inventories', [InventoryLookupController::class, 'inventories']);
     Route::get('/transactions', [InventoryLookupController::class, 'transactions']);

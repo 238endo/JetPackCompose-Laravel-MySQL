@@ -31,6 +31,8 @@ import com.example.miniwms.data.remote.LookupOptions
 import com.example.miniwms.data.remote.StockChange
 import com.example.miniwms.data.remote.TransferRequest
 import com.example.miniwms.ui.components.InventorySelectBox
+import com.example.miniwms.ui.components.OperationCheck
+import com.example.miniwms.ui.components.checkOperation
 import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
 import java.io.IOException
@@ -170,6 +172,32 @@ fun TransferScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modif
                     pending != null -> "同じ操作で再送"
                     else -> "移動を確定"
                 })
+            }
+            // 結果が分からないときは、在庫を動かさずにサーバーの記録を確認できる。
+            val unresolved = pending
+            if (unresolved != null && !isSubmitting) {
+                Button(onClick = {
+                    isSubmitting = true
+                    scope.launch {
+                        try {
+                            when (val check = checkOperation(token, unresolved.operationId)) {
+                                is OperationCheck.Succeeded -> {
+                                    if (check.changes.size == 2) {
+                                        result = check.changes
+                                        pending = null
+                                    }
+                                }
+                                is OperationCheck.Rejected -> {
+                                    pending = null
+                                    errorMessage = check.message
+                                }
+                                is OperationCheck.Unknown -> errorMessage = check.message
+                            }
+                        } finally {
+                            isSubmitting = false
+                        }
+                    }
+                }) { Text("移動できたか確認する") }
             }
             Button(onClick = onBack, enabled = canLeave) { Text("メニューに戻る") }
         }
