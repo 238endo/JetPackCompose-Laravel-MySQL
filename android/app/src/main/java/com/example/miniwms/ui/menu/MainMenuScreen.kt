@@ -24,7 +24,8 @@ fun MainMenuScreen(
 
     onOpenInventory: () -> Unit,
         onOpenHistory: () -> Unit,
-    onLogout: () -> Unit,
+        onOpenBarcode: () -> Unit,
+        onLogout: () -> Unit,
     isLoggingOut: Boolean = false,
     logoutError: String? = null
 ){
@@ -44,6 +45,8 @@ fun MainMenuScreen(
 
         Button(onClick = onOpenInventory) { Text("在庫照会") }
         Button(onClick = onOpenHistory) { Text("在庫履歴") }
+        Button(onClick = onOpenBarcode) { Text("バーコード照会") }
+
 
         Button(onClick = onOpenProductList) {
                         Text("商品一覧")
@@ -70,7 +73,9 @@ private fun MainMenuScreenPreview() {
 
         onOpenInventory = {},
                 onOpenHistory = {},
+                onOpenBarcode = {},
         onLogout = {}
+
 
     )
 }

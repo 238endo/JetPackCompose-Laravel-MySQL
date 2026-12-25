@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.miniwms.data.remote.ApiClient
 import com.example.miniwms.data.remote.LoginData
+import com.example.miniwms.ui.barcode.BarcodeScreen
+
 import java.io.IOException
 import kotlinx.coroutines.launch
 import com.example.miniwms.ui.components.StockAdjustmentScreen
@@ -99,6 +101,12 @@ class MainActivity : ComponentActivity() {
                             onBack = { screen = MenuScreen.Menu },
                             modifier = Modifier.padding(innerPadding)
                         )
+                    } else if (screen == MenuScreen.Barcode) {
+                        BarcodeScreen(
+                            token = currentLogin.token,
+                            onBack = { screen = MenuScreen.Menu },
+                            modifier = Modifier.padding(innerPadding)
+                        )
                     } else if (screen == MenuScreen.Inventory || screen == MenuScreen.History) {
                         InventoryLookupScreen(
                             token = currentLogin.token,
@@ -116,6 +124,8 @@ class MainActivity : ComponentActivity() {
                                 onOpenTransfer = { screen = MenuScreen.Transfer },
                                 onOpenInventory = { screen = MenuScreen.Inventory },
                                 onOpenHistory = { screen = MenuScreen.History },
+                                onOpenBarcode = { screen = MenuScreen.Barcode },
+
                                 onLogout = { logout(currentLogin.token) },
                                 isLoggingOut = isLoggingOut,
                                 logoutError = logoutError
@@ -128,4 +138,4 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class MenuScreen { Menu, Products, Receiving, Shipping, Transfer, Inventory, History }
+private enum class MenuScreen { Menu, Products, Receiving, Shipping, Transfer, Inventory, History, Barcode }

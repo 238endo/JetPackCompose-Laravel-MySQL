@@ -5,6 +5,8 @@ import com.google.gson.annotations.SerializedName
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Headers
+import retrofit2.http.Query
+
 
 // Laravelが返す {"data": [...]} の中身を商品リストとして受け取る。
 // data class は、C#でいう record（record class）に近い
@@ -35,4 +37,13 @@ interface ProductApi {
     @GET("api/products")
     // ★③ 送る。list() に渡された「Bearer トークン」を、Laravelへ送る Authorization ヘッダーに入れる。
     suspend fun list(@Header("Authorization") authorization: String): ProductsResponse
+
+    // バーコードの完全一致検索。該当がなければ data は空になる。
+    @Headers("Accept: application/json")
+    @GET("api/products")
+    suspend fun findByBarcode(
+        @Header("Authorization") authorization: String,
+        @Query("barcode") barcode: String
+    ): ProductsResponse
+
 }
