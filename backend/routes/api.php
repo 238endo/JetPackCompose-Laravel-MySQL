@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CorrectionController;
 use App\Http\Controllers\InventoryLookupController;
 use App\Http\Controllers\ReceivingController;
 use App\Http\Controllers\ShippingController;
@@ -28,6 +29,7 @@ Route::post('/transfers', [TransferController::class, 'store'])->middleware('aut
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/corrections', [CorrectionController::class, 'store']);
     Route::get('/operations/{operationId}', [OperationController::class, 'show'])->whereUuid('operationId');
     Route::get('/inventory-options', [InventoryLookupController::class, 'options']);
     Route::get('/inventories', [InventoryLookupController::class, 'inventories']);
