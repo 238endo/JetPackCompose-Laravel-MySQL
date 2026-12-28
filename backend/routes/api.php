@@ -12,6 +12,7 @@ use App\Http\Controllers\ReceivingController;
 use App\Http\Controllers\ShippingController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\OperationController;
+use App\Http\Controllers\LocationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -28,6 +29,11 @@ Route::post('/shippings', [ShippingController::class, 'store'])->middleware('aut
 Route::post('/transfers', [TransferController::class, 'store'])->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::patch('/products/{id}', [ProductController::class, 'update'])->whereNumber('id');
+    Route::get('/locations', [LocationController::class, 'index']);
+    Route::post('/locations', [LocationController::class, 'store']);
+    Route::patch('/locations/{id}', [LocationController::class, 'update'])->whereNumber('id');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/corrections', [CorrectionController::class, 'store']);
     Route::get('/operations/{operationId}', [OperationController::class, 'show'])->whereUuid('operationId');

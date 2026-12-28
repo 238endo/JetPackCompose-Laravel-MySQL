@@ -1,8 +1,10 @@
 // 商品・棚で在庫と履歴を検索し、履歴１件の詳細を表示する。
 package com.example.miniwms.ui.inventory
 
+import android.app.DatePickerDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -10,9 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,17 +24,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.miniwms.data.remote.ApiClient
-import com.example.miniwms.data.remote.CorrectionRequest
 import com.example.miniwms.data.remote.HistoryItem
 import com.example.miniwms.data.remote.LookupOption
 import com.example.miniwms.data.remote.StockResult
 import com.example.miniwms.ui.components.InventorySelectors
+import com.example.miniwms.ui.components.InventorySelectBox
+import com.example.miniwms.ui.components.checkOperation
 import com.example.miniwms.ui.correction.CorrectionScreen
 import java.io.IOException
+import java.util.Calendar
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+
+// 画面の日本語ラベルと、履歴APIに送る処理区分の対応。
+private val historyTypes = listOf(
+    LookupOption("in", "入庫"),
+    LookupOption("out", "出庫"),
+    LookupOption("move", "移動"),
+    LookupOption("correct", "入庫訂正")
+)
 
 @Composable
 fun InventoryLookupScreen(
@@ -43,6 +58,9 @@ fun InventoryLookupScreen(
     var showHistory by remember { mutableStateOf(startWithHistory) }
     var product by remember { mutableStateOf<LookupOption?>(null) }
     var location by remember { mutableStateOf<LookupOption?>(null) }
+    var historyType by remember { mutableStateOf<LookupOption?>(null) }
+    var startDate by remember { mutableStateOf<HistoryDate?>(null) }
+    var endDate by remember { mutableStateOf<HistoryDate?>(null) }
     var stock by remember { mutableStateOf<StockResult?>(null) }
     var history by remember { mutableStateOf<List<HistoryItem>?>(null) }
     var detailId by remember { mutableStateOf<Long?>(null) }
@@ -50,18 +68,22 @@ fun InventoryLookupScreen(
     var isSearching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val authorization = "Bearer $token"
+    val period = HistoryPeriod(startDate, endDate)
 
     fun search(historySearch: Boolean) {
-        if (isSearching) return
+        if (isSearching || (historySearch && !period.isValid)) return
         val productCode = product?.code
         val locationCode = location?.code
+        val operationType = historyType?.code
         showHistory = historySearch
         isSearching = true
         error = null
         scope.launch {
             try {
                 if (historySearch) {
-                    history = ApiClient.inventoryLookupApi.history(authorization, productCode, locationCode).data
+                    history = ApiClient.inventoryLookupApi.history(
+                        authorization, productCode, locationCode, operationType, period.fromUtc(), period.toUtcExclusive()
+                    ).data
                 } else {
                     stock = ApiClient.inventoryLookupApi.stocks(authorization, productCode, locationCode).data
                 }
@@ -96,7 +118,7 @@ fun InventoryLookupScreen(
     val selectedId = detailId
     if (selectedId != null) {
         HistoryDetail(
-            authorization = authorization,
+            token = token,
             id = selectedId,
             canCorrect = canCorrect,
             onBack = ::goBack,
@@ -106,7 +128,7 @@ fun InventoryLookupScreen(
         return
     }
 
-    val validSearch = showHistory || product != null || location != null
+    val validSearch = if (showHistory) period.isValid else product != null || location != null
     val currentStock = stock
     val currentHistory = history
     LazyColumn(
@@ -135,6 +157,31 @@ fun InventoryLookupScreen(
                 enabled = !isSearching
             )
         }
+        if (showHistory) {
+            item {
+                InventorySelectBox(
+                    label = "処理区分", selected = historyType, options = historyTypes,
+                    enabled = !isSearching, allowUnspecified = true,
+                    onSelect = { historyType = it; clearResults() }
+                )
+            }
+            item { Text("期間（日本時間）") }
+            item {
+                HistoryDateField("開始日", startDate, !isSearching) {
+                    startDate = it
+                    clearResults()
+                }
+            }
+            item {
+                HistoryDateField("終了日", endDate, !isSearching) {
+                    endDate = it
+                    clearResults()
+                }
+            }
+            if (!period.isValid) {
+                item { Text("終了日は開始日と同じ日か後の日を選んでください。", color = MaterialTheme.colorScheme.error) }
+            }
+        }
         item {
             Button(onClick = { search(showHistory) }, enabled = !isSearching && validSearch) {
                 Text(if (isSearching) "検索中…" else "検索")
@@ -143,7 +190,7 @@ fun InventoryLookupScreen(
         if (!showHistory) {
             // 選択した商品・棚のコードを、そのまま履歴検索にも使う。
             item {
-                TextButton(onClick = { search(true) }, enabled = !isSearching && validSearch) {
+                TextButton(onClick = { search(true) }, enabled = !isSearching && validSearch && period.isValid) {
                     Text("この条件で履歴を見る")
                 }
             }
@@ -156,7 +203,9 @@ fun InventoryLookupScreen(
             showHistory && currentHistory != null -> {
                 if (currentHistory.isEmpty()) item { Text("履歴がありません") }
                 items(currentHistory, key = { it.id }) { row ->
-                    TextButton(onClick = { detailId = row.id }) { Text(row.summary()) }
+                    TextButton(onClick = { detailId = row.id }) {
+                        Text("${historyTimestampInJapan(row.createdAt)}\n${row.summary()}")
+                    }
                 }
             }
             !showHistory && currentStock != null -> {
@@ -171,14 +220,46 @@ fun InventoryLookupScreen(
 }
 
 @Composable
+private fun HistoryDateField(label: String, date: HistoryDate?, enabled: Boolean, onChange: (HistoryDate?) -> Unit) {
+    val context = LocalContext.current
+    var showPicker by remember { mutableStateOf(false) }
+    if (showPicker) {
+        DisposableEffect(context) {
+            val initial = date?.midnight() ?: Calendar.getInstance(warehouseTimeZone)
+            val picker = DatePickerDialog(
+                context,
+                { _, year, month, day -> onChange(HistoryDate(year, month + 1, day)) },
+                initial.get(Calendar.YEAR),
+                initial.get(Calendar.MONTH),
+                initial.get(Calendar.DAY_OF_MONTH)
+            )
+            picker.setOnDismissListener { showPicker = false }
+            picker.show()
+            onDispose {
+                picker.setOnDismissListener(null)
+                picker.dismiss()
+            }
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = { showPicker = true },
+            enabled = enabled
+        ) { Text("$label：${date?.display() ?: "指定なし"}") }
+        if (date != null) TextButton(onClick = { onChange(null) }, enabled = enabled) { Text("解除") }
+    }
+}
+
+@Composable
 private fun HistoryDetail(
-    authorization: String,
+    token: String,
     id: Long,
     canCorrect: Boolean,
     onBack: () -> Unit,
     onSelectRelated: (Long) -> Unit,
     modifier: Modifier
 ) {
+    val authorization = "Bearer $token"
     var detail by remember(id) { mutableStateOf<HistoryItem?>(null) }
     var error by remember(id) { mutableStateOf<String?>(null) }
     var showCorrection by remember(id) { mutableStateOf(false) }
@@ -205,6 +286,8 @@ private fun HistoryDetail(
         LazyColumn(modifier = modifier.fillMaxWidth().imePadding()) {
             item {
                 CorrectionScreen(
+                    transactionId = row.id,
+                    expectedVersion = row.version,
                     effectiveQuantity = effectiveQuantity,
                     currentQuantity = currentQuantity,
                     onBack = {
@@ -217,12 +300,9 @@ private fun HistoryDetail(
                         // nullを挟まずに差し替え、訂正画面の入力を残す。
                         detail = ApiClient.inventoryLookupApi.detail(authorization, id).data
                     },
-                    submit = { operationId, quantity, reason ->
-                        // 入力値に、履歴詳細で受け取った元のIDとversionを添えて送る。
-                        ApiClient.correctionApi.correct(
-                            authorization,
-                            CorrectionRequest(operationId, row.id, quantity, reason, row.version)
-                        ).data.changes.singleOrNull()
+                    lookupResult = { operationId -> checkOperation(token, operationId) },
+                    submit = { request ->
+                        ApiClient.correctionApi.correct(authorization, request).data.changes.singleOrNull()
                     }
                 )
             }
@@ -237,7 +317,7 @@ private fun HistoryDetail(
             item { Text(error ?: "履歴を取得中…") }
         } else {
             item { Text(row.summary()) }
-            item { Text("確定日時 ${row.createdAt}") }
+            item { Text("確定日時 ${historyTimestampInJapan(row.createdAt)}") }
             // 入庫の詳細に３つの値がそろっていたら、確認用に表示する。
             if (row.effectiveQuantity != null && row.currentQuantity != null && row.version != null) {
                 item { Text("訂正前の入庫数量：${row.effectiveQuantity} 個") }

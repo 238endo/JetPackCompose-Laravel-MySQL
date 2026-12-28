@@ -49,6 +49,7 @@ import retrofit2.HttpException
 @Composable
 fun BarcodeScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     var input by remember { mutableStateOf("") }
+    var productCodeInput by remember { mutableStateOf("") }
     var product by remember { mutableStateOf<ProductItem?>(null) }
     var stock by remember { mutableStateOf<StockResult?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -56,12 +57,11 @@ fun BarcodeScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modifi
     val scope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
 
-        // 手入力・ハンディ端末・カメラのどれで読み取っても、同じ検索を使う。
-    fun search(value: String = input) {
-        val barcode = value.trim()
-        // 次の読み取りが前の文字につながらないように、すぐ空にする。
-        input = ""
-        if (barcode.isEmpty() || isSearching) return
+    fun search(value: String = input, byProductCode: Boolean = false) {
+        val query = value.trim()
+        if (query.isEmpty() || isSearching) return
+        // ハンディ端末が次に送る文字と前回のコードがつながらないようにする。
+        if (!byProductCode) input = ""
         isSearching = true
         // 前の商品を残すと取り違えるので、検索のたびに消す。
         product = null
@@ -70,9 +70,14 @@ fun BarcodeScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modifi
         scope.launch {
             try {
                 val authorization = "Bearer $token"
-                val found = ApiClient.productApi.findByBarcode(authorization, barcode).data.firstOrNull()
+                val products = if (byProductCode) {
+                    ApiClient.productApi.findByCode(authorization, query)
+                } else {
+                    ApiClient.productApi.findByBarcode(authorization, query)
+                }
+                val found = products.data.firstOrNull()
                 if (found == null) {
-                    message = "商品が見つかりません（$barcode）"
+                    message = "商品が見つかりません（$query）"
                 } else {
                     product = found
                     stock = ApiClient.inventoryLookupApi.stocks(authorization, found.code, null).data
@@ -80,7 +85,7 @@ fun BarcodeScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modifi
             } catch (e: HttpException) {
                 message = "検索に失敗しました（HTTP ${e.code()}）"
             } catch (e: IOException) {
-                message = "通信に失敗しました。もう一度読み取ってください"
+                message = "通信に失敗しました。もう一度検索してください。"
             } finally {
                 isSearching = false
             }
@@ -140,6 +145,24 @@ fun BarcodeScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modifi
                 },
                 enabled = !isSearching
             ) { Text("カメラで読み取る") }
+        }
+        item {
+            OutlinedTextField(
+                value = productCodeInput,
+                onValueChange = { productCodeInput = it },
+                label = { Text("読み取れない場合は商品コードを入力") },
+                singleLine = true,
+                enabled = !isSearching,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { search(productCodeInput, byProductCode = true) }),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        item {
+            OutlinedButton(
+                onClick = { search(productCodeInput, byProductCode = true) },
+                enabled = !isSearching && productCodeInput.isNotBlank()
+            ) { Text("商品コードで検索") }
         }
         message?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
         product?.let { found ->

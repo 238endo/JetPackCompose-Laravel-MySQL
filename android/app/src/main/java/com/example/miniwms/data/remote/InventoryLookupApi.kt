@@ -70,7 +70,10 @@ interface InventoryLookupApi {
     suspend fun history(
         @Header("Authorization") authorization: String,
         @Query("product_code") productCode: String?,
-        @Query("location_code") locationCode: String?
+        @Query("location_code") locationCode: String?,
+        @Query("operation_type") operationType: String?,
+        @Query("from") from: String?,
+        @Query("to") to: String?
     ): InventoryLookupResponse<List<HistoryItem>>
 
     @Headers("Accept: application/json")

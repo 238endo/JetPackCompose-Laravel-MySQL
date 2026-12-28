@@ -4,6 +4,8 @@ package com.example.miniwms.ui.menu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -17,7 +19,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun MainMenuScreen(
     workerName: String, // ログインAPIから受け取った作業者名を、後でここに渡す。
-    onOpenProductList: () -> Unit,  // 商品一覧ボタンを押したときに実行する処理。
+    onOpenProductList: (() -> Unit)?,  // 管理者の場合だけ商品マスタを開く処理を受け取る。
     onOpenReceiving: () -> Unit,    // 入庫ボタンを押したときに実行する処理。
     onOpenShipping: () -> Unit,
     onOpenTransfer: () -> Unit,
@@ -27,10 +29,11 @@ fun MainMenuScreen(
         onOpenBarcode: () -> Unit,
         onLogout: () -> Unit,
     isLoggingOut: Boolean = false,
-    logoutError: String? = null
+    logoutError: String? = null,
+    onOpenLocations: (() -> Unit)? = null
 ){
     Column(
-        modifier = Modifier.padding(24.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("メインメニュー")
@@ -48,9 +51,8 @@ fun MainMenuScreen(
         Button(onClick = onOpenBarcode) { Text("バーコード照会") }
 
 
-        Button(onClick = onOpenProductList) {
-                        Text("商品一覧")
-        }
+        onOpenProductList?.let { Button(onClick = it) { Text("商品一覧") } }
+        onOpenLocations?.let { Button(onClick = it) { Text("棚一覧") } }
 
         logoutError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         OutlinedButton(onClick = onLogout, enabled = !isLoggingOut) {

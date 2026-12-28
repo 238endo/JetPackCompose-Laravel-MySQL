@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-// 練習用の一般作業者と、訂正画面を確認するための管理者を登録する。
+// 練習用の作業者と、訂正画面を確認するための管理者を登録する。
 class DemoUserSeeder extends Seeder
 {
     public function run(): void
@@ -19,8 +19,20 @@ class DemoUserSeeder extends Seeder
             'password' => 'password', // Userモデルの hashed キャストでハッシュ化される。
         ]);
 
-        // 決まったパスワードの管理者は、ローカル開発とテストに限って登録する。
+        // 追加の練習用アカウントは、ローカル開発とテストに限って登録する。
         if (app()->environment('local', 'testing')) {
+            // 逆方向の同時移動を別の作業者で試せるようにする。
+            // 既にこのメールの練習用ユーザーがいれば、現在のログインIDを使う。
+            $secondWorkerEmail = 'testuser2@example.test';
+            if (!User::where('email', $secondWorkerEmail)->exists()) {
+                User::firstOrCreate(['login_id' => 'legacy-2'], [
+                    'name' => 'Test User 2',
+                    'email' => $secondWorkerEmail,
+                    'role' => 'worker',
+                    'password' => 'password',
+                ]);
+            }
+
             User::firstOrCreate(['login_id' => 'correction-admin'], [
                 'name' => 'Correction Admin',
                 'email' => 'correction-admin@example.test',

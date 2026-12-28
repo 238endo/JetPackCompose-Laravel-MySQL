@@ -150,7 +150,8 @@ fun TransferScreen(token: String, onBack: () -> Unit, modifier: Modifier = Modif
                                 errorMessage = "移動結果を読み取れませんでした。同じ操作で再送できます。"
                             }
                         } catch (e: HttpException) {
-                            if (e.code() in 400..499 && e.code() != 408 && e.code() != 429) {
+                            // 再ログイン後にも、未確定の移動を同じ操作IDで確認できるようにする。
+                            if (e.code() in 400..499 && e.code() !in listOf(401, 408, 429)) {
                                 pending = null
                                 errorMessage = transferErrorMessage(e)
                             } else {
