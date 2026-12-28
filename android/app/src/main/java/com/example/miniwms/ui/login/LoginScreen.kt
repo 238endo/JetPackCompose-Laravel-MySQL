@@ -1,4 +1,4 @@
-// ログイン画面。入力とボタンの状態を管理し、ログイン後に取得した商品一覧を表示する。
+// ログインと、認証が切れたときの再ログインに使う画面。
 package com.example.miniwms.ui.login
 
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.example.miniwms.data.remote.ApiClient
 import com.example.miniwms.data.remote.LoginData
 import com.example.miniwms.data.remote.LoginRequest
@@ -30,10 +33,12 @@ import retrofit2.HttpException
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    onLoginSuccess:(LoginData) -> Unit // ログイン結果を受け取る処理。C#なら Action<LoginData> に近い
+    previousLoginId: String? = null,
+    expectedUserId: Long? = null,
+    onLoginSuccess: (LoginData, String) -> Unit // C#の Action<LoginData, string> に近い。
 ) {
-    var loginId by remember { mutableStateOf("legacy-1") } // Composableがついていればremember確定
-    var password by remember { mutableStateOf("password") }
+    var loginId by remember { mutableStateOf(previousLoginId ?: "legacy-1") }
+    var password by remember { mutableStateOf(if (previousLoginId == null) "password" else "") }
 
     val scope = rememberCoroutineScope() // ボタンから通信処理を開始するために使う。
     var isLoading by remember { mutableStateOf(false) }
@@ -43,15 +48,20 @@ fun LoginScreen(
     var products by remember { mutableStateOf(emptyList<ProductItem>()) }*/
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(24.dp),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("MiniWMS ログイン")
+        if (previousLoginId != null) {
+            Text("認証の有効期限が切れました。同じ作業者IDで再ログインしてください。")
+        }
 
         OutlinedTextField(
             value = loginId,                      // 入力欄に表示する現在の文字列。
             onValueChange = { loginId = it },      // it は入力後の文字列。loginId に保存すると表示も更新される。
             label = { Text("作業者ID") },           // 入力欄のラベルとして「作業者ID」を表示する。
+            readOnly = previousLoginId != null,
+            enabled = !isLoading,
             singleLine = true,                    // 入力欄を1行にする。
             modifier = Modifier.fillMaxWidth()    // 親の中で使える横幅いっぱいに広げる。
         )
@@ -60,6 +70,7 @@ fun LoginScreen(
             value = password,
             onValueChange = { password = it },
             label = { Text("パスワード") },
+            enabled = !isLoading,
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -70,17 +81,22 @@ fun LoginScreen(
             onClick = {
                 isLoading = true
                 message = ""
+                val submittedId = loginId
 
                 // ログインの応答を待っている間も、画面を操作できるようにする。
                 scope.launch {
                     try {
-                        // ★① 受け取る。Laravelのログイン応答が response に入り、トークンは response.data.token で読める。
                         val response = ApiClient.loginApi.login(
-                            LoginRequest(loginId = loginId, password = password)
+                            LoginRequest(loginId = submittedId, password = password)
                         )
 
-                        // ★ Laravelから受け取った作業者情報とトークンを、画面の切り替えを担当する親へ渡す。
-                        onLoginSuccess(response.data)
+                        // // 再ログインでは、別の作業者への入れ替わりを防ぐ
+                        if (expectedUserId != null && response.data.user.id != expectedUserId) {
+                            message = "元の作業者として再ログインできませんでした。"
+                        } else {
+                            // 画面の切り替えは親が担当する
+                            onLoginSuccess(response.data, submittedId)
+                        }
 
                         /*
                         // 成功の確認には作業者名を使う。トークンは画面に表示しない。
@@ -117,7 +133,7 @@ fun LoginScreen(
         }
 
         if (message.isNotEmpty()) {
-            Text(message)
+            Text(message, color = MaterialTheme.colorScheme.error)
         }
 
 /*        if (products.isNotEmpty()) {

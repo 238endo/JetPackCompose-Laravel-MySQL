@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,31 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
     val canLeave = pending == null && !isSubmitting
     val completed = result
     val action = direction.label
+    val showPreview = direction == StockDirection.Receiving && productCode != null &&
+        locationCode != null && pending == null && completed == null
+    var previewRetry by remember { mutableStateOf(0) }
+    var currentQuantity by remember(token, productCode, locationCode, showPreview, previewRetry) {
+        mutableStateOf<Long?>(null)
+    }
+    var previewError by remember(token, productCode, locationCode, showPreview, previewRetry) {
+        mutableStateOf<String?>(null)
+    }
+
+    // 商品か棚が変わったときだけ、その組み合わせの在庫を取り直す。
+    LaunchedEffect(token, productCode, locationCode, showPreview, previewRetry) {
+        if (!showPreview) return@LaunchedEffect
+        try {
+            val stock = ApiClient.inventoryLookupApi.stocks("Bearer $token", productCode, locationCode).data
+            // 商品と棚が登録済みで在庫行がなければ、初回の入庫なので0個から始める。
+            currentQuantity = stock.items.firstOrNull()?.quantity?.toLong() ?: 0L
+        } catch (e: HttpException) {
+            previewError = "棚の在庫を取得できませんでした（HTTP ${e.code()}）"
+        } catch (e: IOException) {
+            previewError = "棚の在庫を取得できませんでした。接続を確認してください。"
+        } catch (e: JsonParseException) {
+            previewError = "棚の在庫を読み取れませんでした。"
+        }
+    }
 
     // 結果が不明な間は画面に留まり、同じ入力・同じ操作IDで再送する。
     BackHandler { if (canLeave) onBack() }
@@ -91,6 +117,25 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
                 modifier = Modifier.fillMaxWidth()
             )
 
+            if (showPreview) {
+                val available = currentQuantity
+                val failure = previewError
+                when {
+                    failure != null -> {
+                        Text(failure, color = MaterialTheme.colorScheme.error)
+                        Button(onClick = { previewRetry++ }) { Text("棚の在庫を再取得") }
+                    }
+                    available == null -> Text("棚の在庫を確認中…")
+                    else -> {
+                        Text("取得時点の棚在庫：$available 個")
+                        if (quantity != null && quantity > 0) {
+                            // 画面の見込みは、取得した在庫と入力した数量からその場で計算する。
+                            Text("入庫後の見込み：${available + quantity} 個")
+                        }
+                    }
+                }
+            }
+
             errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
             Button(
@@ -112,6 +157,8 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
                                 StockDirection.Receiving -> ApiClient.receivingApi.receive("Bearer $token", request)
                                 StockDirection.Shipping -> ApiClient.shippingApi.ship("Bearer $token", request)
                             }
+
+
                             result = response.data.changes.singleOrNull()
                             if (result != null) {
                                 pending = null
@@ -119,7 +166,8 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
                                 errorMessage = "${action}結果を読み取れませんでした。同じ操作で再送できます。"
                             }
                         } catch (e: HttpException) {
-                            if (e.code() in 400..499 && e.code() != 408 && e.code() != 429) {
+                            // 401で再ログインしても、結果が不明な更新には同じ操作IDを使う。
+                            if (e.code() in 400..499 && e.code() !in listOf(401, 408, 429)) {
                                 pending = null
                                 errorMessage = stockErrorMessage(e, action)
                             } else {
@@ -134,7 +182,8 @@ fun StockAdjustmentScreen(token: String, direction: StockDirection, onBack: () -
                         }
                     }
                 },
-                enabled = !isSubmitting && (pending != null || isInputValid)
+                enabled = !isSubmitting && (pending != null ||
+                    (isInputValid && (direction == StockDirection.Shipping || currentQuantity != null)))
             ) {
                 Text(when {
                     isSubmitting -> "確定中…"

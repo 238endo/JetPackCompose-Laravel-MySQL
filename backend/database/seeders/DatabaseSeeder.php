@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -21,14 +20,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            // ログインに使う作業者ID（必須）。パスワードは UserFactory の初期値 'password'。
-            'login_id' => 'legacy-1',
-        ]);
+        // 先にログイン用の利用者を作る。下の InventorySeeder が作業者を参照する。
+        $this->call(DemoUserSeeder::class);
 
         // $this->call(...) は、今動いている DatabaseSeeder のメソッドを呼ぶ書き方です。
         //   C#の this.Call(...) に相当します。call() は親クラス Seeder から受け継いだLaravelのメソッドです。

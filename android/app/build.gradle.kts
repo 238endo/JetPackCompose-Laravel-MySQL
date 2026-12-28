@@ -50,6 +50,8 @@ dependencies {
 
     // Kotlinのデータを送信用JSONに変換し、受信したJSONをKotlinのデータに戻す。
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+    // カメラでバーコードを読み取る画面。カメラの許可の確認もこのライブラリが行う。
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

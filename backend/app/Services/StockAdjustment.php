@@ -12,6 +12,8 @@ class StockAdjustment
 {
     private const MAX_QUANTITY = 2147483647; // 現在庫と履歴の数量列はMySQLの符号付きINT。
 
+    public function __construct(private InventoryOperation $operations) {}
+
     public function apply(Request $request, string $operationType): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -34,50 +36,13 @@ class StockAdjustment
             'quantity' => (int) $input['quantity'],
         ];
 
-        // 途中で例外が起きたら全体を取り消す。行ロックが競合したらトランザクションを再試行する。
-        return DB::transaction(function () use ($operationId, $userId, $payload, $operationType) {
-            $now = now();
-            $operations = DB::table('t_inventory_operations');
-
-            // 同じ操作IDの行がすでにあればその行を使い、保存済みの入力や結果を上書きしない。
-            $operations->upsert([
-                'id' => $operationId,
-                'user_id' => $userId,
-                'operation_type' => $operationType,
-                'request_data' => json_encode($payload, JSON_THROW_ON_ERROR),
-                'status' => 'pending',
-                'created_at' => $now,
-            ], ['id'], ['id']);
-
-            $operation = $operations->where('id', $operationId)->lockForUpdate()->first();
-            if ((int) $operation->user_id !== (int) $userId) {
-                return $this->error('OPERATION_FORBIDDEN', '他の作業者の操作IDです。', 403);
-            }
-
-            $savedRequest = json_decode($operation->request_data, true, flags: JSON_THROW_ON_ERROR);
-            ksort($savedRequest); // MySQLがJSON内のキーを並べ替えても、値を厳密に比較できるようにする。
-            if ($operation->operation_type !== $operationType || $savedRequest !== $payload) {
-                return $this->error('OPERATION_CONFLICT', '同じ操作IDに別の操作内容が登録されています。', 409);
-            }
-
-            if ($operation->status !== 'pending') {
-                $savedResult = json_decode($operation->result_data, true, flags: JSON_THROW_ON_ERROR);
-
-                return response()->json($savedResult['body'], $savedResult['http_status']);
-            }
-
-            $result = $this->changeStock($operationId, $payload, $now, $operationType === 'in');
-            $operations->update([
-                'status' => $result->isSuccessful() ? 'succeeded' : 'rejected',
-                'result_data' => json_encode([
-                    'http_status' => $result->getStatusCode(),
-                    'body' => $result->getData(true),
-                ], JSON_THROW_ON_ERROR),
-                'completed_at' => $now,
-            ]);
-
-            return $result;
-        }, attempts: 3);
+        return $this->operations->run(
+            $operationId,
+            (int) $userId,
+            $operationType,
+            $payload,
+            fn ($operationId, $now) => $this->changeStock($operationId, $payload, $now, $operationType === 'in'),
+        );
     }
 
     private function changeStock(string $operationId, array $payload, \DateTimeInterface $now, bool $receiving): JsonResponse
