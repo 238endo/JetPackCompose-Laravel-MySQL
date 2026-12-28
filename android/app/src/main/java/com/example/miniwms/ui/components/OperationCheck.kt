@@ -21,13 +21,7 @@ suspend fun checkOperation(token: String, operationId: String): OperationCheck {
     return try {
         OperationCheck.Succeeded(ApiClient.operationApi.show("Bearer $token", operationId).data.changes)
     } catch (e: HttpException) {
-        // エラー本文は1回しか読めないので、ここでまとめて取り出す。
-        val error = runCatching {
-            JsonParser.parseString(e.response()?.errorBody()?.string() ?: "{}")
-                .asJsonObject.getAsJsonObject("error")
-        }.getOrNull()
-        val code = runCatching { error?.get("code")?.asString }.getOrNull()
-        val message = runCatching { error?.get("message")?.asString }.getOrNull()
+        val (code, message) = e.readOperationError()
 
         when {
             code == "OPERATION_NOT_FOUND" ->
@@ -42,4 +36,18 @@ suspend fun checkOperation(token: String, operationId: String): OperationCheck {
     } catch (e: JsonParseException) {
         OperationCheck.Unknown("結果を読み取れませんでした。")
     }
+}
+
+internal data class OperationError(val code: String?, val message: String?)
+
+// エラー本文は１回しか読めないので、判定用コードと表示用メッセージをまとめて取り出す。
+internal fun HttpException.readOperationError(): OperationError {
+    val error = runCatching {
+        JsonParser.parseString(response()?.errorBody()?.string() ?: "{}")
+            .asJsonObject.getAsJsonObject("error")
+    }.getOrNull()
+    val code = runCatching { error?.get("code")?.asString }.getOrNull()
+    val message = runCatching { error?.get("message")?.asString }.getOrNull()
+
+    return OperationError(code, message)
 }

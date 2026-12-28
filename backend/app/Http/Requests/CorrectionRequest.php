@@ -12,6 +12,9 @@ class CorrectionRequest extends FormRequest
     /* C#では、こんな感じで書く
     public class CorrectionRequest
     {
+        [Required]
+        public Guid? operation_id { get; set; }
+
         // DBに存在するかのチェックは属性にないので、自分で書く
         public long? original_transaction_id { get; set; }
 
@@ -38,9 +41,12 @@ class CorrectionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // 通信が切れて再送するときも、初回と同じ操作IDを送る。
+            'operation_id' => 'required|uuid',
             // 元の取引ID。t_inventory_transactions の id 列に、その値があるかを確認する。
             'original_transaction_id' => 'required|integer|exists:t_inventory_transactions,id',
-            'corrected_quantity' => 'required|integer|min:0',
+            // 現在庫と履歴の数量列に収まる整数を受け取る。
+            'corrected_quantity' => 'required|integer|min:0|max:2147483647',
             'correction_reason' => 'required|string|max:255',
             'expected_version' => 'required|integer|min:0',
         ];

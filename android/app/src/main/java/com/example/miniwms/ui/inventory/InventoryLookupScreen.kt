@@ -22,10 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.miniwms.data.remote.ApiClient
+import com.example.miniwms.data.remote.CorrectionRequest
 import com.example.miniwms.data.remote.HistoryItem
 import com.example.miniwms.data.remote.LookupOption
 import com.example.miniwms.data.remote.StockResult
 import com.example.miniwms.ui.components.InventorySelectors
+import com.example.miniwms.ui.correction.CorrectionScreen
 import java.io.IOException
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -33,6 +35,7 @@ import retrofit2.HttpException
 @Composable
 fun InventoryLookupScreen(
     token: String,
+    canCorrect: Boolean,
     startWithHistory: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -92,7 +95,14 @@ fun InventoryLookupScreen(
     BackHandler { if (!isSearching) goBack() }
     val selectedId = detailId
     if (selectedId != null) {
-        HistoryDetail(authorization, selectedId, onBack = ::goBack, onSelectRelated = { detailId = it }, modifier = modifier)
+        HistoryDetail(
+            authorization = authorization,
+            id = selectedId,
+            canCorrect = canCorrect,
+            onBack = ::goBack,
+            onSelectRelated = { detailId = it },
+            modifier = modifier
+        )
         return
     }
 
@@ -164,14 +174,18 @@ fun InventoryLookupScreen(
 private fun HistoryDetail(
     authorization: String,
     id: Long,
+    canCorrect: Boolean,
     onBack: () -> Unit,
     onSelectRelated: (Long) -> Unit,
     modifier: Modifier
 ) {
     var detail by remember(id) { mutableStateOf<HistoryItem?>(null) }
     var error by remember(id) { mutableStateOf<String?>(null) }
+    var showCorrection by remember(id) { mutableStateOf(false) }
+    var reloadDetail by remember(id) { mutableStateOf(0) }
 
-    LaunchedEffect(id, authorization) {
+    LaunchedEffect(id, authorization, reloadDetail) {
+        error = null
         try {
             detail = ApiClient.inventoryLookupApi.detail(authorization, id).data
         } catch (e: HttpException) {
@@ -181,15 +195,59 @@ private fun HistoryDetail(
         }
     }
 
+    val row = detail
+    val effectiveQuantity = row?.effectiveQuantity
+    val currentQuantity = row?.currentQuantity
+    val canOpenCorrection = canCorrect && row?.operationType == "in" && row.version != null &&
+        effectiveQuantity != null && currentQuantity != null
+
+    if (showCorrection && canOpenCorrection) {
+        LazyColumn(modifier = modifier.fillMaxWidth().imePadding()) {
+            item {
+                CorrectionScreen(
+                    effectiveQuantity = effectiveQuantity,
+                    currentQuantity = currentQuantity,
+                    onBack = {
+                        showCorrection = false
+                        // 確定後に履歴へ戻ったら、数量とversionを取り直す。
+                        detail = null
+                        reloadDetail++
+                    },
+                    reload = {
+                        // nullを挟まずに差し替え、訂正画面の入力を残す。
+                        detail = ApiClient.inventoryLookupApi.detail(authorization, id).data
+                    },
+                    submit = { operationId, quantity, reason ->
+                        // 入力値に、履歴詳細で受け取った元のIDとversionを添えて送る。
+                        ApiClient.correctionApi.correct(
+                            authorization,
+                            CorrectionRequest(operationId, row.id, quantity, reason, row.version)
+                        ).data.changes.singleOrNull()
+                    }
+                )
+            }
+        }
+        return
+    }
+
     LazyColumn(modifier = modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Button(onClick = onBack) { Text("履歴一覧に戻る") } }
         item { Text("履歴詳細", style = MaterialTheme.typography.headlineSmall) }
-        val row = detail
         if (row == null) {
             item { Text(error ?: "履歴を取得中…") }
         } else {
             item { Text(row.summary()) }
             item { Text("確定日時 ${row.createdAt}") }
+            // 入庫の詳細に３つの値がそろっていたら、確認用に表示する。
+            if (row.effectiveQuantity != null && row.currentQuantity != null && row.version != null) {
+                item { Text("訂正前の入庫数量：${row.effectiveQuantity} 個") }
+                item { Text("現在の棚在庫：${row.currentQuantity} 個") }
+                item { Text("在庫の version：${row.version}") }
+            }
+            // 入庫を開いた管理者だけに、訂正画面へのボタンを表示する。
+            if (canOpenCorrection) {
+                item { Button(onClick = { showCorrection = true }) { Text("入庫数量を訂正する") } }
+            }
             row.correctionReason?.let { reason -> item { Text("訂正理由 $reason") } }
             items(row.relatedTransactionIds.orEmpty()) { relatedId ->
                 TextButton(onClick = { onSelectRelated(relatedId) }) { Text("関連履歴 #$relatedId") }

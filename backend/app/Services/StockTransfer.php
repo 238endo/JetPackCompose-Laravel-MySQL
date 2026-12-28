@@ -12,6 +12,8 @@ class StockTransfer
 {
     private const MAX_QUANTITY = 2147483647;
 
+    public function __construct(private InventoryOperation $operations) {}
+
     public function apply(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -37,49 +39,13 @@ class StockTransfer
             'to_location_code' => $input['to_location_code'],
         ];
 
-        return DB::transaction(function () use ($operationId, $userId, $payload) {
-            $now = now();
-            $operations = DB::table('t_inventory_operations');
-
-            $operations->upsert([
-                'id' => $operationId,
-                'user_id' => $userId,
-                'operation_type' => 'move',
-                'request_data' => json_encode($payload, JSON_THROW_ON_ERROR),
-                'status' => 'pending',
-                'created_at' => $now,
-            ], ['id'], ['id']);
-
-            $operation = $operations->where('id', $operationId)->lockForUpdate()->first();
-            if ((int) $operation->user_id !== (int) $userId) {
-                return $this->error('OPERATION_FORBIDDEN', '他の作業者の操作IDです。', 403);
-            }
-
-            $savedRequest = json_decode($operation->request_data, true, flags: JSON_THROW_ON_ERROR);
-            ksort($savedRequest);
-            if ($operation->operation_type !== 'move' || $savedRequest !== $payload) {
-                return $this->error('OPERATION_CONFLICT', '同じ操作IDに別の操作内容が登録されています。', 409);
-            }
-
-            // 処理済みの操作IDなら、在庫を動かさず保存した結果を返す。
-            if ($operation->status !== 'pending') {
-                $savedResult = json_decode($operation->result_data, true, flags: JSON_THROW_ON_ERROR);
-
-                return response()->json($savedResult['body'], $savedResult['http_status']);
-            }
-
-            $result = $this->move($operationId, $payload, $now);
-            $operations->update([
-                'status' => $result->isSuccessful() ? 'succeeded' : 'rejected',
-                'result_data' => json_encode([
-                    'http_status' => $result->getStatusCode(),
-                    'body' => $result->getData(true),
-                ], JSON_THROW_ON_ERROR),
-                'completed_at' => $now,
-            ]);
-
-            return $result;
-        }, attempts: 3);
+        return $this->operations->run(
+            $operationId,
+            (int) $userId,
+            'move',
+            $payload,
+            fn ($operationId, $now) => $this->move($operationId, $payload, $now),
+        );
     }
 
     private function move(string $operationId, array $payload, \DateTimeInterface $now): JsonResponse

@@ -36,7 +36,15 @@ data class HistoryItem(
     @SerializedName("location_code") val locationCode: String,
     @SerializedName("quantity_change") val quantityChange: Int,
     @SerializedName("correction_reason") val correctionReason: String?,
-    @SerializedName("related_transaction_ids") val relatedTransactionIds: List<Long>?
+    @SerializedName("related_transaction_ids") val relatedTransactionIds: List<Long>?,
+    // 元の入庫数に、これまでの訂正を反映した数量。
+    @SerializedName("effective_quantity") val effectiveQuantity: Int? = null,
+
+    // この商品が指定された棚に今ある数量。
+    @SerializedName("quantity") val currentQuantity: Int? = null,
+
+    // 在庫が更新されるたびに増える番号。
+    val version: Long? = null
 )
 
 data class HistoryUser(val name: String)

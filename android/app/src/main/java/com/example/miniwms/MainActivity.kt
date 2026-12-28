@@ -110,6 +110,7 @@ class MainActivity : ComponentActivity() {
                     } else if (screen == MenuScreen.Inventory || screen == MenuScreen.History) {
                         InventoryLookupScreen(
                             token = currentLogin.token,
+                            canCorrect = currentLogin.user.role == "admin",
                             startWithHistory = screen == MenuScreen.History,
                             onBack = { screen = MenuScreen.Menu },
                             modifier = Modifier.padding(innerPadding)
